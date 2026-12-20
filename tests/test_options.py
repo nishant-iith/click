@@ -1093,6 +1093,19 @@ def test_show_envvar_auto_prefix_dash_in_command(runner):
     assert "TEST_FOO_BAR_BAZ" in result.output
 
 
+def test_show_envvar_auto_prefix_error_hint(runner):
+    """The auto envvar prefix shows up in error hints, not only in help."""
+
+    @click.command()
+    @click.option("--arg1", required=True, show_envvar=True)
+    def cmd(arg1):
+        pass
+
+    result = runner.invoke(cmd, [], auto_envvar_prefix="TEST")
+    assert result.exit_code == 2
+    assert "Missing option '--arg1' (env var: 'TEST_ARG1')" in result.output
+
+
 @pytest.mark.parametrize("envvar", [None, [], ""])
 @pytest.mark.parametrize(
     ("auto_envvar_prefix", "expected"),
